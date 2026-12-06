@@ -1,10 +1,12 @@
 /* 마음장부 서비스 워커: 인터넷이 없어도 앱이 열리도록 파일을 저장해 둡니다 */
-const CACHE = 'maeumjangbu-v1';
+const CACHE = 'maeumjangbu-v2';
 const ASSETS = [
-  './', './index.html', './manifest.webmanifest', './css/style.css',
-  './js/util.js', './js/store.js', './js/calc.js', './js/parser.js', './js/ui.js',
-  './js/forms/entry.js', './js/forms/paste.js', './js/forms/bulk.js', './js/forms/settings.js',
-  './js/views/home.js', './js/views/ledger.js', './js/views/people.js', './js/views/calc.js', './js/app.js',
+  './', './index.html', './manifest.webmanifest', './privacy.html', './css/style.css',
+  './js/util.js', './js/store.js', './js/calc.js', './js/parser.js', './js/money.js', './js/sheet.js', './js/ui.js',
+  './js/forms/entry.js', './js/forms/paste.js', './js/forms/review.js', './js/forms/bankimport.js',
+  './js/forms/bulk.js', './js/forms/settings.js',
+  './js/views/home.js', './js/views/ledger.js', './js/views/people.js', './js/views/calc.js',
+  './js/native.js', './js/app.js',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',
 ];

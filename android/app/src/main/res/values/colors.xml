@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- css/style.css 의 --bg 와 같은 색 -->
+    <!-- css/style.css 의 배경색(bg)과 같은 색 -->
     <color name="bg">#F4F5F7</color>
     <color name="ink">#191F28</color>
     <color name="accent">#FF6B5B</color>
