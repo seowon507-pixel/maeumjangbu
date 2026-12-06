@@ -1,6 +1,7 @@
 package io.github.seowon507pixel.maeumjangbu;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
@@ -181,10 +182,12 @@ public class MainActivity extends Activity {
 
     // ---------- 뒤로 가기: 열린 창을 닫거나 홈으로, 홈이면 앱을 뒤로 보냅니다 ----------
 
+    /** 안드로이드 12 이하용. 13 이상은 Api33.registerBack 의 OnBackInvokedCallback 이 처리합니다. */
     @Override
     @SuppressWarnings("deprecation")
+    @SuppressLint("GestureBackNavigation")
     public void onBackPressed() {
-        handleBack(); // 안드로이드 12 이하
+        handleBack();
     }
 
     void handleBack() {
