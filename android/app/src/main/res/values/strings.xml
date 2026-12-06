@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">마음장부</string>
+    <string name="share_label">마음장부에 기록</string>
+    <string name="channel_name">찾은 경조사비</string>
+    <string name="channel_desc">입금·송금 알림에서 경조사비로 보이는 내역을 찾으면 알려 드려요.</string>
+    <string name="found_title">경조사비로 보이는 내역 %1$d건</string>
+    <string name="found_text">눌러서 확인하고 장부에 기록하세요</string>
+</resources>

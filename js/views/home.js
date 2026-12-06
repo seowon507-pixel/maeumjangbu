@@ -5,8 +5,9 @@
 
   const QUICK = `
     <div class="quick">
-      <button type="button" class="quick-btn" data-action="paste"><span class="quick-ico" aria-hidden="true">📩</span>청첩장·부고<br>붙여넣기</button>
+      <button type="button" class="quick-btn" data-action="paste"><span class="quick-ico" aria-hidden="true">📩</span>문자·알림<br>붙여넣기</button>
       <button type="button" class="quick-btn" data-action="bulk"><span class="quick-ico" aria-hidden="true">📝</span>명부<br>일괄 입력</button>
+      <button type="button" class="quick-btn" data-action="bank"><span class="quick-ico" aria-hidden="true">🏦</span>거래내역<br>가져오기</button>
       <button type="button" class="quick-btn" data-action="calc"><span class="quick-ico" aria-hidden="true">🧮</span>얼마<br>낼까?</button>
     </div>`;
 
@@ -30,6 +31,20 @@
     return badge + `<span class="amount ${e.direction === 'give' ? 'give' : 'recv'}">${MJ.formatWon(e.amount)}</span>`;
   }
 
+  // 안드로이드 앱에서만: 알림에서 찾은 내역, 알림 자동 확인 안내
+  function inboxCard() {
+    const n = MJ.native ? MJ.native.pendingCount() : 0;
+    if (n) {
+      return `<button type="button" class="card inbox-card" data-action="inbox"><span class="item-ico" aria-hidden="true">🔔</span>` +
+        `<span><strong>확인할 입금·송금 ${n}건</strong><span>알림에서 찾은 내역을 경조사비로 저장해 보세요</span></span><span class="badge">${n}</span></button>`;
+    }
+    if (MJ.native && !MJ.native.isEnabled() && !MJ.native.promoHidden()) {
+      return `<button type="button" class="card inbox-card" data-action="detect"><span class="item-ico" aria-hidden="true">🔔</span>` +
+        `<span><strong>입금·송금 알림 자동 확인</strong><span>카카오페이·은행 알림에서 경조사비를 찾아 드려요</span></span></button>`;
+    }
+    return '';
+  }
+
   function welcome() {
     return `
       <div class="page">
@@ -39,11 +54,13 @@
           <ul>
             <li>청첩장·부고 문자를 붙여 넣으면 일정이 자동으로 만들어져요</li>
             <li>관계·참석 여부·예전에 받은 금액을 따져 적정 금액을 알려 드려요</li>
+            <li>입금·송금 알림이나 은행 거래내역에서 경조사비만 골라 담을 수 있어요</li>
             <li>결혼식 축의금 명부를 한 번에 옮겨 적을 수 있어요</li>
           </ul>
           <button type="button" class="btn btn-block" data-action="add">첫 기록 추가하기</button>
           <button type="button" class="btn btn-ghost btn-block mt-8" data-action="sample">예시 데이터로 둘러보기</button>
         </section>
+        ${inboxCard()}
         ${QUICK}
       </div>`;
   }
@@ -66,6 +83,7 @@
           </div>
           <p class="summary-foot">${balanceText(s.balance)}</p>
         </section>
+        ${inboxCard()}
         ${QUICK}
         ${section('다가오는 경조사', upcoming.length
           ? `<div class="list">${upcoming.map(e => MJ.ui.entryItem(e, { side: upcomingSide(e) })).join('')}</div>`
@@ -85,6 +103,9 @@
     MJ.ui.onAction(page, {
       paste: () => MJ.forms.openPaste(),
       bulk: () => MJ.forms.openBulk(),
+      bank: () => MJ.forms.openBankImport(),
+      inbox: () => MJ.native && MJ.native.openInbox(),
+      detect: () => MJ.native && MJ.native.openConsent(),
       calc: () => MJ.go('calc'),
       add: () => MJ.forms.openEntry(),
       ledger: () => MJ.go('ledger'),

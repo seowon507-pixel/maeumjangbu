@@ -6,3 +6,18 @@ desktop.ini
 Thumbs.db
 .DS_Store
 __pycache__/
+
+# 안드로이드 빌드 결과와 개인 설정
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+android/.kotlin/
+*.iml
+dist/
+
+# 업로드 키(서명 키)는 절대 저장소에 올리지 않습니다
+*.jks
+*.keystore
+*.p12

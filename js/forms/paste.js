@@ -1,10 +1,10 @@
-/* 청첩장·부고 문자 붙여넣기 → 일정 만들기 */
+/* 문자·알림 붙여넣기: 청첩장·부고는 일정으로, 입금·송금 알림은 경조사비 기록으로 */
 (function (g) {
   'use strict';
   const MJ = g.MJ;
-  const EXAMPLE = '예)\n[결혼합니다]\n신랑 김민수 · 신부 이지은\n2027년 3월 13일 토요일 오후 12시 30분\n하늘정원 컨벤션 3층 그랜드홀';
+  const EXAMPLE = '예)\n[결혼합니다]\n신랑 김민수 · 신부 이지은\n2027년 3월 13일 토요일 오후 12시 30분\n하늘정원 컨벤션 3층 그랜드홀\n\n또는 입금·송금 알림\n홍길동님이 50,000원을 보냈어요.';
 
-  function resultHtml(r) {
+  function resultHtml(r, moneyCount) {
     const t = MJ.typeOf(r.eventType);
     const none = '<span class="muted">찾지 못했어요</span>';
     return `
@@ -16,15 +16,17 @@
         ${r.memo ? `<dt>메모</dt><dd>${MJ.esc(r.memo)}</dd>` : ''}
       </dl>
       <p class="hint">${r.found ? '틀린 부분은 다음 화면에서 고칠 수 있어요.' : '자동으로 찾은 내용이 없어요. 직접 입력해 주세요.'}</p>
-      <button type="button" class="btn btn-block mt-12" data-action="use">${r.found ? '이 내용으로 일정 만들기' : '직접 입력하기'}</button>`;
+      <button type="button" class="btn btn-block mt-12" data-action="use">${r.found ? '이 내용으로 일정 만들기' : '직접 입력하기'}</button>
+      ${moneyCount ? `<button type="button" class="btn btn-ghost btn-block mt-8" data-action="money">입금·송금 내역 ${moneyCount}건 확인하기</button>` : ''}`;
   }
 
-  function openPaste() {
+  function openPaste(initialText) {
     let parsed = null;
+    let money = [];
     MJ.ui.openSheet({
-      title: '청첩장·부고 붙여넣기',
+      title: '문자·알림 붙여넣기',
       body: `
-        <p class="lead">카톡으로 받은 모바일 청첩장이나 부고 문자를 붙여 넣으면 날짜·장소·이름을 찾아 일정으로 만들어 드려요.</p>
+        <p class="lead">카톡으로 받은 청첩장·부고 문자는 일정으로, 은행·카카오페이·토스의 입금·송금 알림은 경조사비 기록으로 바꿔 드려요. 여러 건을 한꺼번에 붙여 넣어도 돼요.</p>
         <label class="label" for="p-text">받은 문자</label>
         <textarea class="textarea" id="p-text" placeholder="${MJ.esc(EXAMPLE)}"></textarea>
         <div class="btn-row tight">
@@ -36,16 +38,22 @@
         const text = sheet.querySelector('#p-text');
         const out = sheet.querySelector('[data-role="result"]');
 
+        const reviewMoney = () => MJ.forms.openReview(money, { title: '문자에서 찾은 내역' });
+
         const analyze = () => {
-          if (!text.value.trim()) { MJ.ui.toast('문자 내용을 붙여 넣어 주세요'); text.focus(); return; }
-          parsed = MJ.parser.parseInvitation(text.value);
-          out.innerHTML = resultHtml(parsed);
+          const src = text.value;
+          if (!src.trim()) { MJ.ui.toast('문자 내용을 붙여 넣어 주세요'); text.focus(); return; }
+          parsed = MJ.parser.parseInvitation(src);
+          money = MJ.money.parseMany(src);
+          const invitation = parsed.eventType !== 'other' && Boolean(parsed.date || parsed.place);
+          if (money.length && !invitation) { reviewMoney(); return; }
+          out.innerHTML = resultHtml(parsed, money.length);
         };
 
         MJ.ui.onAction(sheet, {
           async clip() {
             try {
-              const v = await navigator.clipboard.readText();
+              const v = MJ.native ? MJ.native.readClipboard() : await navigator.clipboard.readText();
               if (!v) { MJ.ui.toast('클립보드가 비어 있어요'); return; }
               text.value = v;
               analyze();
@@ -55,6 +63,7 @@
             }
           },
           parse: analyze,
+          money: reviewMoney,
           use() {
             const r = parsed;
             if (!r) return;
@@ -70,6 +79,8 @@
             });
           },
         });
+
+        if (initialText) { text.value = String(initialText); analyze(); }
       },
     });
   }

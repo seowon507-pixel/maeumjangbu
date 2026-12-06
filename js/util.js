@@ -103,8 +103,9 @@
     return AVATAR_COLORS[h % AVATAR_COLORS.length];
   };
 
-  /** 텍스트를 파일로 내려받기 */
+  /** 텍스트를 파일로 내려받기. 바로 저장했으면 true(안드로이드 앱은 저장 위치를 고른 뒤 따로 알려 줍니다) */
   MJ.download = function (filename, content, type) {
+    if (MJ.native) { MJ.native.saveFile(filename, content, type); return false; }
     const blob = new Blob([content], { type });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -114,5 +115,6 @@
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return true;
   };
 })(typeof window !== 'undefined' ? window : globalThis);

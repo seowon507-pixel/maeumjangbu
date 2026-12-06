@@ -24,20 +24,25 @@
 
   function openSettings() {
     const count = MJ.store.all().length;
+    const app = Boolean(MJ.native);
+    const where = app ? '이 휴대폰 안에만' : '이 기기의 브라우저에만';
     MJ.ui.openSheet({
       title: '설정 · 백업',
       body: `
-        <div class="info">기록은 이 기기의 브라우저에만 저장돼요(지금 <strong>${count}건</strong>). 휴대폰을 바꾸거나 브라우저 데이터를 지우기 전에 꼭 백업해 두세요.</div>
+        <div class="info">기록은 ${where} 저장돼요(지금 <strong>${count}건</strong>). 휴대폰을 바꾸거나 ${app ? '앱을 지우기' : '브라우저 데이터를 지우기'} 전에 꼭 백업해 두세요.</div>
+        ${app ? `<div class="list mt-16">${row('detect', '🔔', '입금·송금 알림 자동 확인', MJ.native.isEnabled() ? '켜짐 · 알림에서 경조사비를 찾고 있어요' : '꺼짐 · 눌러서 켤 수 있어요')}</div>` : ''}
         <div class="list mt-16">
-          ${row('backup', '💾', '백업 파일 저장', 'JSON 파일로 내려받아요')}
+          ${row('backup', '💾', '백업 파일 저장', 'JSON 파일로 저장해요')}
           ${row('restore', '📂', '백업 불러오기', '같은 기록은 건너뛰고 합쳐요')}
           ${row('csv', '📊', '엑셀용 CSV 저장', '엑셀·구글 시트에서 열 수 있어요')}
-          ${row('install', '📱', '홈 화면에 앱 설치', isStandalone() ? '이미 앱으로 실행 중이에요' : '앱처럼 바로 열 수 있어요')}
+          ${row('bank', '🏦', '거래내역 가져오기', '은행 거래내역 엑셀에서 경조사비를 골라요')}
+          ${app ? '' : row('install', '📱', '홈 화면에 앱 설치', isStandalone() ? '이미 앱으로 실행 중이에요' : '앱처럼 바로 열 수 있어요')}
           ${row('sample', '🧪', '예시 데이터 넣기', '기능을 둘러볼 수 있게 12건을 넣어요')}
+          ${row('privacy', '📄', '개인정보처리방침', '기록은 서버로 보내지 않아요')}
         </div>
         <input type="file" id="s-file" accept="application/json,.json" hidden>
         <button type="button" class="btn btn-danger btn-block mt-16" data-role="wipe"${count ? '' : ' disabled'}>모든 기록 삭제</button>
-        <p class="hint mt-12">추천 금액은 흔히 쓰는 관례를 바탕으로 한 참고용이에요. · 마음장부 v1.0</p>`,
+        <p class="hint mt-12">추천 금액은 흔히 쓰는 관례를 바탕으로 한 참고용이에요. · 마음장부 ${app ? `앱 ${MJ.esc(MJ.native.version())}` : 'v1.1'}</p>`,
       onMount(sheet) {
         const file = sheet.querySelector('#s-file');
         file.addEventListener('change', async () => {
@@ -55,15 +60,15 @@
         });
 
         MJ.ui.onAction(sheet, {
+          detect: () => MJ.native.openDetectSettings(),
           backup() {
-            MJ.download(`마음장부-백업-${MJ.today()}.json`, MJ.store.exportJSON(), 'application/json');
-            MJ.ui.toast('백업 파일을 저장했어요');
+            if (MJ.download(`마음장부-백업-${MJ.today()}.json`, MJ.store.exportJSON(), 'application/json')) MJ.ui.toast('백업 파일을 저장했어요');
           },
           restore() { file.click(); },
           csv() {
-            MJ.download(`마음장부-${MJ.today()}.csv`, MJ.store.exportCSV(), 'text/csv;charset=utf-8');
-            MJ.ui.toast('CSV 파일을 저장했어요');
+            if (MJ.download(`마음장부-${MJ.today()}.csv`, MJ.store.exportCSV(), 'text/csv;charset=utf-8')) MJ.ui.toast('CSV 파일을 저장했어요');
           },
+          bank: () => MJ.forms.openBankImport(),
           async install() {
             if (isStandalone()) { MJ.ui.toast('이미 앱으로 실행 중이에요'); return; }
             if (!MJ.installPrompt) { openInstallHelp(); return; }
@@ -77,6 +82,10 @@
             MJ.ui.closeSheet();
             MJ.go('home');
             MJ.ui.toast('예시 데이터 12건을 넣었어요');
+          },
+          privacy() {
+            if (MJ.native) MJ.native.openUrl(MJ.PRIVACY_URL);
+            else g.open('privacy.html', '_blank', 'noopener');
           },
         });
 

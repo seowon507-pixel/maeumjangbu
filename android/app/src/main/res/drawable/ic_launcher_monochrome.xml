@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 테마 아이콘(안드로이드 13 이상): 봉투에 하트 모양 구멍 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FF000000" android:fillType="evenOdd" android:pathData="M33.17,36.5 H74.83 A4.17,4.17 0 0 1 79,40.67 V67.33 A4.17,4.17 0 0 1 74.83,71.49 H33.17 A4.17,4.17 0 0 1 29,67.33 V40.67 A4.17,4.17 0 0 1 33.17,36.5 Z M54,63.36 L47.1,56.45 A4.88,4.88 0 0 1 54,49.55 A4.88,4.88 0 0 1 60.9,56.45 Z" />
+</vector>

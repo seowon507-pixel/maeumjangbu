@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 구글 백업·기기 이전 때 장부는 옮기되, 아직 확인하지 않은 알림 내용(pending.json)은 옮기지 않습니다. (안드로이드 12 이상) -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="pending.json" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="pending.json" />
+    </device-transfer>
+</data-extraction-rules>

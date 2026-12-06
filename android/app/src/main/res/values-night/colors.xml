@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 어두운 화면: css/style.css 의 다크 모드 --bg 와 같은 색 -->
+    <color name="bg">#101317</color>
+    <color name="ink">#F2F4F6</color>
+</resources>
