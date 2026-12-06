@@ -3,6 +3,8 @@
 주고받은 경조사비를 기록하고, 축의금·조의금을 얼마 낼지 추천해 주는 앱입니다.
 설치 없이 브라우저에서 돌아가고, 휴대폰 홈 화면에 앱처럼 설치할 수 있습니다(PWA).
 
+👉 바로 쓰기: https://seowon507-pixel.github.io/maeumjangbu/
+
 ## 주요 기능
 
 | 기능 | 설명 |
@@ -26,8 +28,13 @@ python server.py
 
 ## 휴대폰에 설치하기
 
-PWA 설치는 https 주소가 필요합니다. 이 폴더를 GitHub Pages·Netlify·Cloudflare Pages 같은
-정적 호스팅에 그대로 올린 뒤, 휴대폰 브라우저에서 열고 '홈 화면에 추가'를 누르면 됩니다.
+배포 주소: **https://seowon507-pixel.github.io/maeumjangbu/**
+
+- 안드로이드(Chrome): 주소를 열고 오른쪽 위 ⋮ → '홈 화면에 추가' 또는 '앱 설치'
+- 아이폰(Safari): 주소를 열고 아래쪽 공유 버튼 → '홈 화면에 추가'
+
+`main` 브랜치에 올리면 GitHub Pages가 1~2분 안에 새 버전으로 바꿔 줍니다.
+Netlify·Cloudflare Pages 같은 다른 정적 호스팅에 이 폴더를 그대로 올려도 됩니다.
 
 ## 데이터 보관
 
