@@ -67,10 +67,12 @@
     remove(id) { state.entries = state.entries.filter(e => e.id !== id); save(); },
     clear() { state.entries = []; save(); },
 
-    /** 오늘 이후 일정 (가까운 순) */
+    /** 오늘 이후 일정 (가까운 순). 오늘 날짜라도 금액까지 적은 기록은 이미 끝난 일이라 '최근 기록'에만 보입니다. */
     upcoming() {
       const t = MJ.today();
-      return state.entries.filter(e => e.date >= t).sort((a, b) => a.date.localeCompare(b.date));
+      return state.entries
+        .filter(e => e.date > t || (e.date === t && e.amount === null))
+        .sort((a, b) => a.date.localeCompare(b.date));
     },
     /** 지났는데 금액을 안 적은 기록 */
     needsAmount() {
