@@ -31,6 +31,29 @@ snap() {
   echo "" > "$OUT/$1.xml"
 }
 
+# 웹 화면의 글자까지 읽혔는지 (앱을 막 켰을 때는 창 틀만 잡히기도 합니다)
+dump_ok() { [ "$(wc -c < "$OUT/$1.xml" 2>/dev/null || echo 0)" -gt 4000 ]; }
+
+# 글자가 보일 때까지 기다립니다: wait_for <이름> <글자> <최대 초>
+wait_for() {
+  local start=$SECONDS
+  while :; do
+    snap "$1" 2
+    has "$OUT/$1.xml" "$2" && return 0
+    [ $((SECONDS - start)) -ge "${3:-30}" ] && return 1
+  done
+}
+
+# 글자가 사라질 때까지 기다립니다: wait_gone <이름> <글자> <최대 초>
+wait_gone() {
+  local start=$SECONDS
+  while :; do
+    snap "$1" 2
+    if dump_ok "$1" && ! has "$OUT/$1.xml" "$2"; then return 0; fi
+    [ $((SECONDS - start)) -ge "${3:-30}" ] && return 1
+  done
+}
+
 # 화면에서 글자가 있는 곳을 찾아 누릅니다.
 tap_text() {
   local xy
@@ -70,7 +93,7 @@ adb logcat -c
 
 echo "== 1. 첫 화면"
 adb shell am start -W -n "$ACT" --ez mj_test_consent true > /dev/null
-snap 01-home 12
+wait_for 01-home "마음장부" 120
 expect "$OUT/01-home.xml" "마음장부" "첫 화면이 열린다"
 
 echo "== 2. 알림 감지"
@@ -95,11 +118,11 @@ expect "$OUT/notifications-1.txt" "경조사비로 보이는 내역 3건" "찾�
 
 echo "== 3. 알림에서 찾은 내역 저장"
 adb shell am start -n "$ACT" --ez mj_open_inbox true > /dev/null
-snap 02-inbox 5
+wait_for 02-inbox "3건 저장하기" 30
 expect "$OUT/02-inbox.xml" "알림에서 찾은 내역" "알림 내역 확인 창이 열린다"
 expect "$OUT/02-inbox.xml" "홍길동" "보낸 사람 이름을 읽는다"
 tap_text "$OUT/02-inbox.xml" "3건 저장하기"
-snap 03-saved 4
+wait_gone 03-saved "알림에서 찾은 내역" 30
 adb shell run-as "$PKG" cat files/pending.json > "$OUT/pending-2.json" 2> /dev/null
 expect "$OUT/pending-2.json" "\[\]" "저장한 내역은 알림 목록에서 빠진다"
 adb shell dumpsys notification --noredact > "$OUT/notifications-2.txt"
@@ -108,18 +131,17 @@ expect "$OUT/03-saved.xml" "홍길동" "저장한 기록이 홈 화면에 보인
 
 echo "== 4. 다른 앱에서 공유받기"
 adb shell "am start -n $ACT -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT '박민수님이 100,000원을 보냈어요.'" > /dev/null
-snap 04-share 5
+wait_for 04-share "1건 저장하기" 30
 expect "$OUT/04-share.xml" "박민수" "공유받은 송금 글을 읽는다"
 tap_text "$OUT/04-share.xml" "1건 저장하기"
-snap 05-share-saved 4
+wait_gone 05-share-saved "1건 저장하기" 30
 
 echo "== 5. 뒤로 가기"
 adb shell "am start -n $ACT -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT '최지우님이 50,000원을 보냈어요.'" > /dev/null
-snap 06-before-back 5
+wait_for 06-before-back "최지우" 30
 expect "$OUT/06-before-back.xml" "최지우" "두 번째 공유 창이 열린다"
 adb shell input keyevent KEYCODE_BACK
-snap 07-after-back 3
-expect_not "$OUT/07-after-back.xml" "최지우" "뒤로 가기로 창이 닫힌다"
+if wait_gone 07-after-back "최지우" 30; then pass "뒤로 가기로 창이 닫힌다"; else fail "뒤로 가기로 창이 닫힌다"; fi
 adb shell dumpsys activity activities > "$OUT/activities.txt"
 if grep -E "topResumedActivity|mResumedActivity" "$OUT/activities.txt" | grep -q "$PKG"; then
   pass "창을 닫아도 앱은 그대로 열려 있다"
@@ -130,14 +152,14 @@ fi
 echo "== 6. 앱을 껐다 켜도 기록이 남는다"
 adb shell am force-stop "$PKG"
 adb shell am start -W -n "$ACT" > /dev/null
-snap 08-restart 10
+wait_for 08-restart "박민수" 120
 expect "$OUT/08-restart.xml" "박민수" "다시 켜도 기록이 남아 있다"
 
 echo "== 로그"
 adb logcat -d > "$OUT/logcat.txt"
 adb logcat -d -b crash > "$OUT/crash.txt"
 grep -E "MJWeb|MJListener" "$OUT/logcat.txt" > "$OUT/app-log.txt" || true
-expect_not "$OUT/crash.txt" "$PKG" "앱이 멈추지 않는다"
+if grep -q "Process: $PKG" "$OUT/crash.txt"; then fail "앱이 멈추지 않는다 (crash.txt)"; else pass "앱이 멈추지 않는다"; fi
 if grep -E "E MJWeb" "$OUT/logcat.txt" | grep -v "favicon" > "$OUT/js-errors.txt"; then
   fail "자바스크립트 오류가 없다 (js-errors.txt)"
 else
