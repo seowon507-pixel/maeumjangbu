@@ -56,9 +56,12 @@ Play Console → 마음장부 → **성장 → 스토어 등록정보 → 기본
 
 | 항목 | 파일 | 규격 |
 |---|---|---|
-| 앱 아이콘 | `icons/icon-512.png` (저장소 맨 위 icons 폴더) | 512×512 PNG |
+| 앱 아이콘 | `images/app-icon-512.png` (모서리는 스토어가 알아서 둥글게 깎아요) | 512×512 PNG |
 | 그래픽 이미지 | `images/feature-graphic.png` | 1024×500 PNG |
-| 휴대전화 스크린샷 | `images/screenshot-1.png` ~ `screenshot-6.png` | 1080×1920 PNG |
+| 휴대전화 스크린샷 | `images/screenshot-1.png` ~ `screenshot-6.png` (이 순서대로 올리세요) | 1080×1920 PNG |
+
+스크린샷 순서: ① 입금 알림에서 찾은 내역 ② 홈 화면 ③ 얼마 낼까? ④ 문자 붙여넣기 ⑤ 거래내역 가져오기 ⑥ 사람별 기록.
+스크린샷 속 이름과 금액은 모두 지어낸 예시예요.
 
 ## 분류와 연락처
 

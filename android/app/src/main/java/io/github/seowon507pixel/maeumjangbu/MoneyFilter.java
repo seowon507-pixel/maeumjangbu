@@ -25,6 +25,13 @@ final class MoneyFilter {
     private static final Pattern MONEY_WORDS = Pattern.compile(
             "입금|받았|받으셨|들어왔|수취|출금|이체|송금|보냈|보내셨|보내드렸");
     private static final Pattern CARD_WORDS = Pattern.compile("승인|일시불|할부|결제|체크카드|신용카드");
+    /**
+     * 월급·이자·요금처럼 경조사비가 아닌 거래. (js/money.js 의 NOT_GIFT 와 같은 규칙)
+     * '이자'는 뒤에 한글이 바로 이어지면(이자영 같은 이름) 빼지 않습니다.
+     */
+    private static final Pattern NOT_GIFT = Pattern.compile(
+            "급여|월급|상여|성과급|이자(?:지급|입금|수입)?(?![가-힣])|환급|카드\\s*대금|보험료|관리비|공과금|요금|대출|월세"
+                    + "|자동\\s*이체|정기\\s*이체");
 
     private MoneyFilter() {
     }
@@ -33,6 +40,7 @@ final class MoneyFilter {
         String full = title + "\n" + text;
         if (SKIP.matcher(full).find()) return false;
         String plain = BALANCE.matcher(full).replaceAll(" ");
+        if (NOT_GIFT.matcher(plain).find()) return false;
         long amount = firstAmount(plain);
         if (amount < 10000 || amount > 10_000_000) return false;
         if (MONEY_WORDS.matcher(plain).find()) return amount % 10000 == 0; // 경조사비는 대개 만 원 단위

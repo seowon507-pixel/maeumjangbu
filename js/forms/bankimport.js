@@ -113,7 +113,8 @@
         amount, date, time,
         source,
         merchant: null,
-        likely: Boolean(person) && amount >= 10000 && amount % 10000 === 0 && amount <= 5000000,
+        likely: Boolean(person) && amount >= 10000 && amount % 10000 === 0 && amount <= 5000000
+          && !descs.some(t => MJ.money.NOT_GIFT.test(String(t))),
       });
     }
     return out.sort((a, b) => (b.date + (b.time || '')).localeCompare(a.date + (a.time || '')));

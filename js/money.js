@@ -40,7 +40,11 @@
     '카카오 카카오톡 토스 케이뱅크 국민 신한 우리 하나 농협 기업 우체국 새마을 신협 수협 제일 씨티 대구 부산 경남 광주 전북 제주 ' +
     '산업 삼성 현대 롯데 비씨 네이버 웹발신 발신 문자 메시지 송금봉투 송금완료 입금완료 결제완료 승인완료 생활비 용돈 월세 관리비 ' +
     '수수료 면제 원금 정상 처리 내용 메모 받는분 보낸분 입금자 입금인 의뢰인 송금인 예금주 축의금 조의금 부조 경조사').split(' '));
-  const NOT_NAME_END = /(은행|카드|뱅크|페이|통장|계좌|예금|적금|지점|센터|머니|증권|저축|금고|회사|마트|편의점|요|다|음|함|됨|에|에서|으로|에게|께|을|를|로)$/;
+  const NOT_NAME_END = /(은행|카드|뱅크|페이|통장|계좌|예금|적금|지점|센터|머니|증권|저축|금고|회사|마트|편의점|상사|산업|물산|전자|건설|상회|기업|공사|공단|협회|조합|병원|의원|약국|식당|카페|상점|마켓|스토어|보험|캐피탈|점|요|다|음|함|됨|에|에서|으로|에게|께|을|를|로)$/;
+  // 월급·이자·요금처럼 경조사비가 아닌 거래 (android MoneyFilter.java 의 NOT_GIFT 와 같은 규칙)
+  // '이자'는 뒤에 한글이 바로 이어지면(이자영 같은 이름) 빼지 않습니다.
+  // '수수료'는 넣지 않습니다. 은행 문자에 '수수료 면제·0원'이 흔히 붙기 때문입니다.
+  const NOT_GIFT = /급여|월급|상여|성과급|이자(?:지급|입금|수입)?(?![가-힣])|환급|카드\s*대금|보험료|관리비|공과금|요금|대출|월세|자동\s*이체|정기\s*이체/;
 
   const pad = n => String(n).padStart(2, '0');
   const clock = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -48,7 +52,7 @@
   function nameLike(t) {
     t = String(t || '').trim().replace(/(님|씨)$/, '');
     if (!/^[가-힣][가-힣*＊]{1,4}$/.test(t)) return null;
-    if (STOP.has(t) || NOT_NAME_END.test(t)) return null;
+    if (STOP.has(t) || NOT_NAME_END.test(t) || NOT_GIFT.test(t)) return null;
     return t.replace(/＊/g, '*');
   }
 
@@ -191,7 +195,7 @@
       time: findTime(s) || (opts.time ? clock(new Date(opts.time)) : null),
       source: findSource(s, opts.app),
       merchant,
-      likely: kind !== 'card' && amount >= 10000 && amount % 10000 === 0 && amount <= 5000000,
+      likely: kind !== 'card' && amount >= 10000 && amount % 10000 === 0 && amount <= 5000000 && !NOT_GIFT.test(plain),
     };
   }
 
@@ -217,5 +221,5 @@
     return c.merchant ? `${head} · ${c.merchant}` : head;
   }
 
-  MJ.money = { parse, parseMany, describe, nameLike, hash, KIND_LABEL, sourceOf: s => findSource(String(s || ''), null) };
+  MJ.money = { parse, parseMany, describe, nameLike, hash, KIND_LABEL, NOT_GIFT, sourceOf: s => findSource(String(s || ''), null) };
 })(typeof window !== 'undefined' ? window : globalThis);

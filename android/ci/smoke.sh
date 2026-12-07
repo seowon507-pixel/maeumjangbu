@@ -104,6 +104,8 @@ post t4 "인증" "[Web발신] 인증번호 [123456]을 입력해 주세요. 50,0
 post t5 "쇼핑" "(광고) 이번 주 100,000원 할인 쿠폰"
 post t6 "배달" "주문하신 음식이 출발했어요. 결제금액 23,500원"
 post t7 "친구" "내일 10시에 만나"
+post t8 "신한은행" "[Web발신] 신한 12/07 09:00 입금 3,100,000 한빛상사 급여"
+post t9 "카카오페이" "이자영님이 50,000원을 보냈어요."
 sleep 4
 adb shell run-as "$PKG" cat files/pending.json > "$OUT/pending-1.json" 2> /dev/null
 expect "$OUT/pending-1.json" "홍길동" "카카오페이 송금 알림을 저장한다"
@@ -113,15 +115,17 @@ expect_not "$OUT/pending-1.json" "인증번호" "인증번호 알림은 버린�
 expect_not "$OUT/pending-1.json" "광고" "광고 알림은 버린다"
 expect_not "$OUT/pending-1.json" "음식" "카드 결제 알림은 (기본 설정에서) 버린다"
 expect_not "$OUT/pending-1.json" "만나" "돈과 관계없는 알림은 버린다"
+expect_not "$OUT/pending-1.json" "한빛상사" "월급 입금 문자는 버린다"
+expect "$OUT/pending-1.json" "이자영" "이름에 '이자'가 들어가도 송금 알림은 저장한다"
 adb shell dumpsys notification --noredact > "$OUT/notifications-1.txt"
-expect "$OUT/notifications-1.txt" "경조사비로 보이는 내역 3건" "찾은 내역을 알림으로 알려 준다"
+expect "$OUT/notifications-1.txt" "경조사비로 보이는 내역 4건" "찾은 내역을 알림으로 알려 준다"
 
 echo "== 3. 알림에서 찾은 내역 저장"
 adb shell am start -n "$ACT" --ez mj_open_inbox true > /dev/null
-wait_for 02-inbox "3건 저장하기" 30
+wait_for 02-inbox "4건 저장하기" 30
 expect "$OUT/02-inbox.xml" "알림에서 찾은 내역" "알림 내역 확인 창이 열린다"
 expect "$OUT/02-inbox.xml" "홍길동" "보낸 사람 이름을 읽는다"
-tap_text "$OUT/02-inbox.xml" "3건 저장하기"
+tap_text "$OUT/02-inbox.xml" "4건 저장하기"
 wait_gone 03-saved "알림에서 찾은 내역" 30
 adb shell run-as "$PKG" cat files/pending.json > "$OUT/pending-2.json" 2> /dev/null
 expect "$OUT/pending-2.json" "\[\]" "저장한 내역은 알림 목록에서 빠진다"
