@@ -33,7 +33,7 @@
       title: '알림에서 찾은 내역',
       lead: '입금·송금 알림에서 찾은 내역이에요. 경조사비만 골라 저장하고, 나머지는 지워 주세요.',
       keepOpen: true,
-      onSaved: remove,
+      onSaved: ids => { remove(ids); MJ.refresh(); },
       onDismiss: ids => { remove(ids); MJ.refresh(); },
     });
   }

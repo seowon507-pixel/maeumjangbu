@@ -132,6 +132,7 @@ expect "$OUT/pending-2.json" "\[\]" "저장한 내역은 알림 목록에서 빠
 adb shell dumpsys notification --noredact > "$OUT/notifications-2.txt"
 expect_not "$OUT/notifications-2.txt" "경조사비로 보이는 내역" "다 확인하면 알림이 사라진다"
 expect "$OUT/03-saved.xml" "홍길동" "저장한 기록이 홈 화면에 보인다"
+expect_not "$OUT/03-saved.xml" "확인할 입금" "저장하고 나면 홈의 '확인할 입금·송금' 카드가 사라진다"
 
 echo "== 4. 다른 앱에서 공유받기"
 adb shell "am start -n $ACT -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT '박민수님이 100,000원을 보냈어요.'" > /dev/null
